@@ -1,0 +1,172 @@
+/*
+ * 一部横スクロール（GSAP）
+ * 横にするのは「横長の画面」かつ「動きを減らす設定でない」ときだけ。
+ * 条件は script.js の gsap.matchMedia() と同じ文字列にそろえる。
+ * それ以外はパネルを縦に積む（下の基本のスタイルのまま）。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* スマホの横持ちで文字が勝手に拡大されないようにする（縮尺が崩れるため） */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #101218;
+  color: #f2f2f2;
+  font-family: system-ui, sans-serif;
+}
+
+/* 前後の縦の区間 */
+.block {
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  min-block-size: 100svh;
+  padding: 3rem 1.5rem;
+  background: #f2f1ec;
+  color: #111;
+  text-align: center;
+}
+
+.block__no {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.block__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  line-height: 1;
+}
+
+.block__text {
+  max-inline-size: 34rem;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ---------- 基本: 縦に積む ---------- */
+
+.panel {
+  display: grid;
+  align-content: center;
+  gap: 1.25rem;
+  padding: 3rem 1.5rem;
+  border-block-end: 1px solid #2a2d36;
+}
+
+.panel__body {
+  display: grid;
+  gap: 1rem;
+}
+
+.panel__no {
+  margin: 0;
+  color: #c8ff3d;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.panel__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 12vw, 5rem);
+  line-height: 1;
+}
+
+.panel__text {
+  max-inline-size: 32rem;
+  margin: 0;
+  color: #b9bcc6;
+  line-height: 1.7;
+}
+
+.panel__link {
+  justify-self: start;
+  color: #c8ff3d;
+}
+
+/* 絵の代わりの色面 */
+.panel__art {
+  aspect-ratio: 4 / 3;
+  border-radius: 0.5rem;
+  background: linear-gradient(
+    135deg,
+    oklch(0.7 0.15 var(--hue)),
+    oklch(0.35 0.12 calc(var(--hue) + 60))
+  );
+}
+
+/* ---------- 横スクロール ---------- */
+
+@media (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+  /* body をコンテナにして、cqw（スクロールバーを除いた幅）で縮尺を出す */
+  body {
+    container-type: inline-size;
+  }
+
+  .hscroll {
+    /* 設計上の 1px。1440×900 で設計し、高さと幅の小さいほうに比例して縮める */
+    --dp: min(100svh / 900, 100cqw / 1440);
+
+    /* 高さは 100svh（アドレスバーが出ていても隠れない）。
+       画面に止めるのは script.js の ScrollTrigger（pin） */
+    block-size: 100svh;
+    overflow: clip;
+  }
+
+  /* pin が区間を包む要素（pin-spacer）。止まっている間のスクロール量ぶん、高さが足される。
+     アドレスバーが縮むと、区間（100svh）の下に数十 px の帯が出る。
+     背景を区間と同じ色にして、帯を目立たなくする */
+  .pin-spacer:has(> .hscroll) {
+    background: #101218;
+  }
+
+  .hscroll__track {
+    display: flex;
+    inline-size: max-content;
+    block-size: 100%;
+  }
+
+  .panel {
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: calc(64 * var(--dp));
+    inline-size: calc(1200 * var(--dp));
+    block-size: 100%;
+    padding: calc(96 * var(--dp)) calc(120 * var(--dp));
+    /* 区切り線は付けない。アドレスバーが縮んだときの下の隙間（pin-spacer）には線が無く、途切れて目立つため */
+    border-block-end: 0;
+  }
+
+  .panel__body {
+    gap: calc(24 * var(--dp));
+  }
+
+  .panel__no {
+    font-size: max(11px, calc(18 * var(--dp)));
+  }
+
+  .panel__title {
+    font-size: calc(96 * var(--dp));
+  }
+
+  .panel__text {
+    max-inline-size: none;
+    /* 縮尺で小さくなりすぎないよう、読める下限を付ける */
+    font-size: max(12px, calc(20 * var(--dp)));
+  }
+
+  .panel__link {
+    font-size: max(12px, calc(20 * var(--dp)));
+  }
+}

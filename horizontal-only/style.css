@@ -1,0 +1,192 @@
+/*
+ * 横スクロールだけ（CSS のみ）
+ * 縦のスクロール量を、帯の横の位置に写す。
+ * 横にするのは「横長の画面」かつ「動きを減らす設定でない」かつ「scroll-driven animations に対応」のときだけ。
+ * それ以外はパネルを縦に積む（下の基本のスタイルのまま）。
+ */
+
+:root {
+  /* パネルの枚数。増やしたらここも変える（ページの高さの計算に使う） */
+  --panels: 6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* スマホの横持ちで文字が勝手に拡大されないようにする（縮尺が崩れるため） */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #101218;
+  color: #f2f2f2;
+  font-family: system-ui, sans-serif;
+}
+
+/*
+ * 文書ではなく .page をスクロールさせる。
+ * スマホのアドレスバーは文書のスクロールでしか縮まないので、出たままになり、
+ * 100svh が常に見えている高さと一致する。
+ */
+html,
+body {
+  /* body の高さを画面にそろえ、body 自身も切り抜く（overflow: hidden）。
+     .page を position: fixed にせず body の中に置くと、親の body が切り抜く要素になり、
+     Android の Chrome が .page を文書本体のスクロールとみなす判定（implicit root scroller）から外れる。
+     body が自分で切り抜くには、html にも overflow: hidden が要る（html が visible だと、body の指定は画面に引き継がれる） */
+  height: 100%;
+  overflow: hidden;
+}
+
+.page {
+  block-size: 100%;
+  overflow-y: auto;
+  /* 端での余ったスクロールを文書に伝えない（外すと Android の Chrome でアドレスバーが縮むことがある） */
+  overscroll-behavior: none;
+  /* .page をコンテナにして、cqw（スクロールバーを除いた幅）で計算する */
+  container-type: inline-size;
+}
+
+/* ---------- 基本: 縦に積む ---------- */
+
+.panel {
+  display: grid;
+  align-content: center;
+  gap: 1.25rem;
+  padding: 3rem 1.5rem;
+  border-block-end: 1px solid #2a2d36;
+}
+
+.panel__body {
+  display: grid;
+  gap: 1rem;
+}
+
+.panel__no {
+  margin: 0;
+  color: #c8ff3d;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.panel__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 12vw, 5rem);
+  line-height: 1;
+}
+
+.panel__text {
+  max-inline-size: 32rem;
+  margin: 0;
+  color: #b9bcc6;
+  line-height: 1.7;
+}
+
+.panel__link {
+  justify-self: start;
+  color: #c8ff3d;
+}
+
+/* 絵の代わりの色面 */
+.panel__art {
+  aspect-ratio: 4 / 3;
+  border-radius: 0.5rem;
+  background: linear-gradient(
+    135deg,
+    oklch(0.7 0.15 var(--hue)),
+    oklch(0.35 0.12 calc(var(--hue) + 60))
+  );
+}
+
+/* ---------- 横スクロール ---------- */
+
+@supports (animation-timeline: scroll()) {
+  @media (orientation: landscape) and (prefers-reduced-motion: no-preference) {
+    /* cqw は .page の幅。.page 自身では使えないので、子（舞台と ::after）で計算する */
+    .stage,
+    .page::after {
+      /* 設計上の 1px。1440×900 で設計し、高さと幅の小さいほうに比例して縮める */
+      --dp: min(100svh / 900, 100cqw / 1440);
+      --panel-w: calc(1200 * var(--dp));
+      /* 横に動かす距離 = 帯の幅 - 画面の幅 */
+      --distance: max(0px, calc(var(--panels) * var(--panel-w) - 100cqw));
+    }
+
+    /* 舞台（画面 1 枚）の後ろに、動かす距離ぶんの空きを足す。
+       スクロールできる量 = 距離。縦 1px のスクロールで横に 1px 進む */
+    .page::after {
+      content: '';
+      display: block;
+      block-size: var(--distance);
+    }
+
+    /* 舞台を画面に貼り付ける。高さは .page と同じ 100svh */
+    .stage {
+      position: sticky;
+      inset-block-start: 0;
+      block-size: 100svh;
+      overflow: clip;
+    }
+
+    .track {
+      display: flex;
+      inline-size: max-content;
+      block-size: 100%;
+      /* .page のスクロール量（0〜最後まで）で、帯を 0 → -距離 に動かす。
+         nearest = いちばん近いスクロール領域（.stage は clip なので飛ばされ .page になる） */
+      animation: slide linear both;
+      animation-timeline: scroll(nearest);
+    }
+
+    .panel {
+      flex: none;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: calc(64 * var(--dp));
+      inline-size: var(--panel-w);
+      block-size: 100%;
+      padding: calc(96 * var(--dp)) calc(120 * var(--dp));
+      border-block-end: 0;
+      border-inline-end: 1px solid #2a2d36;
+    }
+
+    .panel--intro {
+      grid-template-columns: 1fr;
+      align-content: center;
+    }
+
+    .panel__body {
+      gap: calc(24 * var(--dp));
+    }
+
+    .panel__no {
+      font-size: max(11px, calc(18 * var(--dp)));
+    }
+
+    .panel__title {
+      font-size: calc(96 * var(--dp));
+    }
+
+    .panel__text {
+      max-inline-size: none;
+      /* 縮尺で小さくなりすぎないよう、読める下限を付ける */
+      font-size: max(12px, calc(20 * var(--dp)));
+    }
+
+    .panel__link {
+      font-size: max(12px, calc(20 * var(--dp)));
+    }
+  }
+}
+
+@keyframes slide {
+  to {
+    translate: calc(-1 * var(--distance)) 0;
+  }
+}

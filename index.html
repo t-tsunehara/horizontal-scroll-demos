@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>横スクロールの CodePen 用デモ</title>
+    <style>
+      body {
+        max-inline-size: 48rem;
+        margin: 0 auto;
+        padding: 3rem 1.5rem;
+        font-family: system-ui, sans-serif;
+        line-height: 1.7;
+      }
+      .demo {
+        margin-block: 2rem;
+        padding: 1.5rem;
+        border: 1px solid #ccc;
+        border-radius: 0.5rem;
+      }
+      .demo h2 {
+        margin-block-start: 0;
+      }
+      .demo__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>横スクロールの CodePen 用デモ</h1>
+    <p>
+      「CodePen で開く」を押すと、同じフォルダの HTML / CSS / JS
+      を読み込んで、CodePen に新しい Pen を作ります（保存はしません）。
+    </p>
+
+    <section class="demo">
+      <h2>横スクロールだけ（CSS のみ）</h2>
+      <p>
+        ページ全体が横に進みます。sticky の舞台と scroll-driven animations
+        で動かし、JS は使いません。
+      </p>
+      <div class="demo__actions">
+        <a href="./horizontal-only/">このまま見る</a>
+        <button type="button" data-pen="horizontal-only">CodePen で開く</button>
+      </div>
+    </section>
+
+    <section class="demo">
+      <h2>一部横スクロール（GSAP）</h2>
+      <p>
+        縦 → 横 → 縦。途中の区間だけを ScrollTrigger の pin で止め、scrub
+        で横に流します。
+      </p>
+      <div class="demo__actions">
+        <a href="./partial-horizontal/">このまま見る</a>
+        <button type="button" data-pen="partial-horizontal">
+          CodePen で開く
+        </button>
+      </div>
+    </section>
+
+    <p>仕組みと決めたことは <a href="https://github.com/t-tsunehara/horizontal-scroll-demos#readme">README</a> にあります。</p>
+
+    <script type="module">
+      // CodePen の prefill（https://blog.codepen.io/documentation/prefill/）
+      // https://codepen.io/pen/define に data（JSON）を POST すると、新しい Pen が開く
+      const PENS = {
+        'horizontal-only': { title: '横スクロールだけ（CSS のみ）', js: false },
+        'partial-horizontal': { title: '一部横スクロール（GSAP）', js: true },
+      };
+
+      // CodePen の HTML 欄には body の中身だけを入れる。
+      // 外部の <script src> は js_external に移し、自分のファイルを読む <script> と <link> は外す
+      const toPenData = async (name) => {
+        const { title, js } = PENS[name];
+        const base = new URL(`./${name}/`, location.href);
+        // Vite の dev サーバーは CSS / JS を変換して返すので、?raw で元のファイルを取る。
+        // Vite は `export default "..."` の形で返すため、文字列だけを取り出す（静的サーバーでは ?raw は無視される）
+        const read = async (file) => {
+          const url = new URL(file, base);
+          url.search = 'raw';
+          const text = await (await fetch(url)).text();
+          const m = text.match(/^export default (".*")\s*;?\s*$/s);
+          return m ? JSON.parse(m[1]) : text;
+        };
+        const doc = new DOMParser().parseFromString(
+          await read('index.html'),
+          'text/html',
+        );
+
+        const external = [...doc.body.querySelectorAll('script[src]')]
+          .map((s) => s.getAttribute('src'))
+          .filter((src) => /^https?:/.test(src));
+        doc.body.querySelectorAll('script').forEach((s) => s.remove());
+
+        return {
+          title,
+          html: doc.body.innerHTML.trim(),
+          css: await read('style.css'),
+          js: js ? await read('script.js') : '',
+          js_external: external.join(';'),
+          editors: js ? '111' : '110',
+        };
+      };
+
+      const submit = (data) => {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = 'https://codepen.io/pen/define';
+        form.target = '_blank';
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'data';
+        input.value = JSON.stringify(data);
+        form.append(input);
+        document.body.append(form);
+        form.submit();
+        form.remove();
+      };
+
+      // 確認用に組み立てだけを呼べるようにしておく
+      window.toPenData = toPenData;
+
+      document.querySelectorAll('[data-pen]').forEach((button) => {
+        button.addEventListener('click', async () =>
+          submit(await toPenData(button.dataset.pen)),
+        );
+      });
+    </script>
+  </body>
+</html>
