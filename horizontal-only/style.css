@@ -1,8 +1,9 @@
 /*
  * 横スクロールだけ（CSS のみ）
- * .scroller の縦のスクロール量で、.track を横に動かす。
+ * 縦のスクロール量で、.track を横に動かす。
  * 横にするのは、幅 768px 以上・動きを減らす設定でない・scroll-driven animations に対応、のときだけ。
  * それ以外はパネルを縦に積む。
+ * スクロールするのは文書。横並びのタッチ端末だけ、.scroller をスクロールさせる（下の最後の節）。
  */
 
 :root {
@@ -27,20 +28,6 @@ body {
   background: #101218;
   color: #f2f2f2;
   font-family: system-ui, sans-serif;
-}
-
-/* 文書ではなく .scroller をスクロールさせ、スマホのアドレスバーを出したままにする */
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-}
-
-.scroller {
-  block-size: 100%;
-  overflow-y: auto;
-  /* 端での余ったスクロールを文書に伝えない（アドレスバーが縮まないように） */
-  overscroll-behavior: none;
 }
 
 /* ---------- 基本: 縦に積む ---------- */
@@ -113,7 +100,7 @@ body {
       inset-block-start: 0;
       display: flex;
       block-size: 100svh;
-      /* .scroller のスクロール量（最初〜最後）で、0 → -距離 に動かす */
+      /* いちばん近いスクロール領域（文書か .scroller）のスクロール量（最初〜最後）で、0 → -距離 に動かす */
       animation: slide linear both;
       animation-timeline: scroll(nearest);
     }
@@ -136,6 +123,23 @@ body {
     /* 高さの低い画面（スマホの横持ち）でも収まるように */
     .panel__art {
       max-block-size: 60svh;
+    }
+  }
+
+  /* タッチが主の端末（スマホの横持ち・タブレット）では、文書ではなく .scroller をスクロールさせる。
+     アドレスバーは文書のスクロールでしか縮まないので、出たままになり、帯（100svh）の下に隙間が出ない */
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .scroller {
+      block-size: 100%;
+      overflow-y: auto;
+      /* 端での余ったスクロールを文書に伝えない（アドレスバーが縮まないように） */
+      overscroll-behavior: none;
     }
   }
 }
