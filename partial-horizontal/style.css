@@ -1,8 +1,8 @@
 /*
  * 一部横スクロール（GSAP）
- * 横にするのは「横長の画面」かつ「動きを減らす設定でない」ときだけ。
+ * 横にするのは、幅 768px 以上・動きを減らす設定でない、のときだけ。
  * 条件は script.js の gsap.matchMedia() と同じ文字列にそろえる。
- * それ以外はパネルを縦に積む（下の基本のスタイルのまま）。
+ * それ以外はパネルを縦に積む。
  */
 
 *,
@@ -11,7 +11,7 @@
   box-sizing: border-box;
 }
 
-/* スマホの横持ちで文字が勝手に拡大されないようにする（縮尺が崩れるため） */
+/* iPhone の横持ちで、文字が勝手に大きくならないようにする */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -107,32 +107,21 @@ body {
 
 /* ---------- 横スクロール ---------- */
 
-@media (orientation: landscape) and (prefers-reduced-motion: no-preference) {
-  /* body をコンテナにして、cqw（スクロールバーを除いた幅）で縮尺を出す */
-  body {
-    container-type: inline-size;
-  }
-
-  .hscroll {
-    /* 設計上の 1px。1440×900 で設計し、高さと幅の小さいほうに比例して縮める */
-    --dp: min(100svh / 900, 100cqw / 1440);
-
-    /* 高さは 100svh（アドレスバーが出ていても隠れない）。
-       画面に止めるのは script.js の ScrollTrigger（pin） */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  /* 画面に止めるのは script.js の ScrollTrigger（pin） */
+  .container {
     block-size: 100svh;
     overflow: clip;
   }
 
-  /* pin が区間を包む要素（pin-spacer）。止まっている間のスクロール量ぶん、高さが足される。
-     アドレスバーが縮むと、区間（100svh）の下に数十 px の帯が出る。
-     背景を区間と同じ色にして、帯を目立たなくする */
-  .pin-spacer:has(> .hscroll) {
+  /* pin が .container を包む要素。アドレスバーが縮むと区間の下に隙間が出るので、
+     背景を区間と同じ色にして目立たなくする */
+  .pin-spacer:has(> .container) {
     background: #101218;
   }
 
-  .hscroll__track {
+  .track {
     display: flex;
-    inline-size: max-content;
     block-size: 100%;
   }
 
@@ -140,33 +129,15 @@ body {
     flex: none;
     grid-template-columns: 1fr 1fr;
     align-items: center;
-    gap: calc(64 * var(--dp));
-    inline-size: calc(1200 * var(--dp));
-    block-size: 100%;
-    padding: calc(96 * var(--dp)) calc(120 * var(--dp));
-    /* 区切り線は付けない。アドレスバーが縮んだときの下の隙間（pin-spacer）には線が無く、途切れて目立つため */
+    gap: 3rem;
+    inline-size: 100vw;
+    padding: 2rem 4rem;
+    /* 区切り線は付けない（アドレスバーが縮んだときの隙間で途切れて目立つため） */
     border-block-end: 0;
   }
 
-  .panel__body {
-    gap: calc(24 * var(--dp));
-  }
-
-  .panel__no {
-    font-size: max(11px, calc(18 * var(--dp)));
-  }
-
-  .panel__title {
-    font-size: calc(96 * var(--dp));
-  }
-
-  .panel__text {
-    max-inline-size: none;
-    /* 縮尺で小さくなりすぎないよう、読める下限を付ける */
-    font-size: max(12px, calc(20 * var(--dp)));
-  }
-
-  .panel__link {
-    font-size: max(12px, calc(20 * var(--dp)));
+  /* 高さの低い画面（スマホの横持ち）でも収まるように */
+  .panel__art {
+    max-block-size: 60svh;
   }
 }

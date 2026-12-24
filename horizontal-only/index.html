@@ -7,25 +7,25 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <main class="page">
-      <div class="stage">
+    <main class="scroller">
+      <div class="container">
         <div class="track">
           <section class="panel panel--intro">
             <p class="panel__no">HORIZONTAL ONLY</p>
             <h1 class="panel__title">横に進むページ</h1>
             <p class="panel__text">
-              縦にスクロールすると、横に進みます。CSS
-              だけで動いています。縦持ちのスマホでは縦に並びます。
+              縦にスクロールすると、横に進みます。CSS だけで動いています。幅
+              768px 未満の画面では縦に並びます。
             </p>
           </section>
           <section class="panel" style="--hue: 200">
             <div class="panel__art" aria-hidden="true"></div>
             <div class="panel__body">
               <p class="panel__no">01</p>
-              <h2 class="panel__title">Stage</h2>
+              <h2 class="panel__title">Sticky</h2>
               <p class="panel__text">
-                舞台を position: sticky で画面に貼り付け、高さは 100svh
-                にします。
+                帯（.track）を position: sticky で画面に止めます。高さは 100svh
+                です。
               </p>
               <a class="panel__link" href="#">詳しく見る</a>
             </div>
@@ -36,7 +36,7 @@
               <p class="panel__no">02</p>
               <h2 class="panel__title">Track</h2>
               <p class="panel__text">
-                帯の translate を、.page
+                帯の translate を、.scroller
                 のスクロール量（scroll(nearest)）で動かします。
               </p>
               <a class="panel__link" href="#">詳しく見る</a>
@@ -48,8 +48,8 @@
               <p class="panel__no">03</p>
               <h2 class="panel__title">Length</h2>
               <p class="panel__text">
-                ページの高さは「帯の幅 − 画面の幅 ＋ 画面の高さ」。縦 1px で横
-                1px 進みます。
+                .container の高さは「動かす距離 ＋ 画面の高さ」。縦 1px で横 1px
+                進みます。
               </p>
               <a class="panel__link" href="#">詳しく見る</a>
             </div>
@@ -58,10 +58,10 @@
             <div class="panel__art" aria-hidden="true"></div>
             <div class="panel__body">
               <p class="panel__no">04</p>
-              <h2 class="panel__title">Scale</h2>
+              <h2 class="panel__title">Width</h2>
               <p class="panel__text">
-                1440×900
-                で設計し、画面の高さと幅の小さいほうに合わせて中身ごと縮めます。
+                パネル 1 枚は画面の幅（100vw）。動かす距離は「（枚数 − 1）×
+                100vw」です。
               </p>
               <a class="panel__link" href="#">詳しく見る</a>
             </div>
@@ -72,7 +72,7 @@
               <p class="panel__no">05</p>
               <h2 class="panel__title">Stack</h2>
               <p class="panel__text">
-                縦長の画面・動きを減らす設定・未対応のブラウザでは、縦に積みます。
+                幅の狭い画面・動きを減らす設定・未対応のブラウザでは、縦に積みます。
               </p>
               <a class="panel__link" href="#">詳しく見る</a>
             </div>

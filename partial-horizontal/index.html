@@ -11,13 +11,14 @@
       <p class="block__no">PARTIAL HORIZONTAL</p>
       <h1 class="block__title">縦 → 横 → 縦</h1>
       <p class="block__text">
-        下へスクロールすると、途中の区間だけ画面が止まり、横に流れてから縦に戻ります。縦持ちのスマホでは縦に並びます。
+        下へスクロールすると、途中の区間だけ画面が止まり、横に流れてから縦に戻ります。幅
+        768px 未満の画面では縦に並びます。
       </p>
     </header>
 
     <!-- 横に流す区間。ScrollTrigger の pin で画面に止める -->
-    <section class="hscroll" aria-label="横に並ぶパネル">
-      <div class="hscroll__track">
+    <section class="container" aria-label="横に並ぶパネル">
+      <div class="track">
         <article class="panel" style="--hue: 200">
           <div class="panel__art" aria-hidden="true"></div>
           <div class="panel__body">
